@@ -27,6 +27,7 @@ const TenantList = () => {
   const { direction } = useLanguageStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [rentalTypeFilter, setRentalTypeFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingTenant, setEditingTenant] = useState(null);
 
@@ -40,6 +41,7 @@ const TenantList = () => {
       leaseStart: "2024-01-01",
       leaseEnd: "2024-12-31",
       status: "active",
+      rentalType: "monthly",
       rent: 1200,
       deposit: 2400,
       avatar:
@@ -54,6 +56,7 @@ const TenantList = () => {
       leaseStart: "2024-02-15",
       leaseEnd: "2025-02-14",
       status: "active",
+      rentalType: "monthly",
       rent: 1500,
       deposit: 3000,
       avatar:
@@ -68,6 +71,7 @@ const TenantList = () => {
       leaseStart: "2023-12-01",
       leaseEnd: "2024-11-30",
       status: "active",
+      rentalType: "monthly",
       rent: 1100,
       deposit: 2200,
       avatar:
@@ -82,6 +86,7 @@ const TenantList = () => {
       leaseStart: "2024-03-01",
       leaseEnd: "2025-02-28",
       status: "inactive",
+      rentalType: "monthly",
       rent: 1800,
       deposit: 3600,
       avatar:
@@ -96,6 +101,7 @@ const TenantList = () => {
       leaseStart: "2024-04-01",
       leaseEnd: "2025-03-31",
       status: "active",
+      rentalType: "monthly",
       rent: 1350,
       deposit: 2700,
       avatar:
@@ -110,10 +116,56 @@ const TenantList = () => {
       leaseStart: "2024-05-15",
       leaseEnd: "2025-05-14",
       status: "pending",
+      rentalType: "monthly",
       rent: 1600,
       deposit: 3200,
       avatar:
         "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150",
+    },
+    {
+      id: 7,
+      name: "Ahmed Hassan",
+      email: "ahmed.hassan@email.com",
+      phone: "+1 234 567 8906",
+      unit: "D-401",
+      leaseStart: "2024-01-15",
+      leaseEnd: "2024-01-20",
+      status: "active",
+      rentalType: "daily",
+      rent: 80,
+      deposit: 200,
+      avatar:
+        "https://images.pexels.com/photos/1040880/pexels-photo-1040880.jpeg?auto=compress&cs=tinysrgb&w=150&h=150",
+    },
+    {
+      id: 8,
+      name: "Mona Ali",
+      email: "mona.ali@email.com",
+      phone: "+1 234 567 8907",
+      unit: "D-402",
+      leaseStart: "2024-02-01",
+      leaseEnd: "2024-02-05",
+      status: "active",
+      rentalType: "daily",
+      rent: 75,
+      deposit: 150,
+      avatar:
+        "https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=150&h=150",
+    },
+    {
+      id: 9,
+      name: "Omar Khalil",
+      email: "omar.khalil@email.com",
+      phone: "+1 234 567 8908",
+      unit: "D-403",
+      leaseStart: "2024-03-10",
+      leaseEnd: "2024-03-15",
+      status: "completed",
+      rentalType: "daily",
+      rent: 90,
+      deposit: 180,
+      avatar:
+        "https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=150&h=150",
     },
   ];
 
@@ -124,10 +176,23 @@ const TenantList = () => {
       "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800",
     pending:
       "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800",
+    completed:
+      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800",
+  };
+
+  const rentalTypeColors = {
+    monthly:
+      "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800",
+    daily:
+      "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800",
   };
 
   const getStatusColor = (status) => {
     return statusColors[status] || statusColors.inactive;
+  };
+
+  const getRentalTypeColor = (rentalType) => {
+    return rentalTypeColors[rentalType] || rentalTypeColors.monthly;
   };
 
   const filteredTenants = tenants.filter((tenant) => {
@@ -137,7 +202,9 @@ const TenantList = () => {
       tenant.unit.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
       statusFilter === "all" || tenant.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesRentalType =
+      rentalTypeFilter === "all" || tenant.rentalType === rentalTypeFilter;
+    return matchesSearch && matchesStatus && matchesRentalType;
   });
 
   const handleAddNew = () => {
@@ -229,6 +296,16 @@ const TenantList = () => {
                 <option value="active">{t("tenants.active")}</option>
                 <option value="inactive">{t("tenants.inactive")}</option>
                 <option value="pending">{t("tenants.pending")}</option>
+                <option value="completed">{t("tenants.completed")}</option>
+              </select>
+              <select
+                value={rentalTypeFilter}
+                onChange={(e) => setRentalTypeFilter(e.target.value)}
+                className="px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-600 transition-all duration-200"
+              >
+                <option value="all">{t("tenants.allRentalTypes")}</option>
+                <option value="monthly">{t("tenants.monthly")}</option>
+                <option value="daily">{t("tenants.daily")}</option>
               </select>
             </div>
           </Card>
@@ -263,6 +340,13 @@ const TenantList = () => {
                       </p>
                     </div>
                   </div>
+                  <div
+                    className={`px-3 py-1 rounded-full text-xs font-medium border ${getRentalTypeColor(
+                      tenant.rentalType
+                    )}`}
+                  >
+                    {t(`tenants.${tenant.rentalType}`)}
+                  </div>
                 </div>
 
                 <div className="space-y-3 mb-4">
@@ -288,7 +372,8 @@ const TenantList = () => {
                   <div className="flex items-center space-x-2 rtl:space-x-reverse">
                     <Building className="h-4 w-4 text-gray-400" />
                     <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {t("tenants.rentAmount")}: ${tenant.rent}/month
+                      {t("tenants.rentAmount")}: ${tenant.rent}/
+                      {tenant.rentalType === "daily" ? "day" : "month"}
                     </span>
                   </div>
                 </div>

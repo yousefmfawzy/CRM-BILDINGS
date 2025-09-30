@@ -32,6 +32,7 @@ const TenantForm = ({ tenant = null, onSave, onCancel, isEdit = false }) => {
     building: tenant?.building || "",
     leaseStart: tenant?.leaseStart || new Date().toISOString().split("T")[0],
     leaseEnd: tenant?.leaseEnd || "",
+    rentalType: tenant?.rentalType || "monthly",
     rent: tenant?.rent || "",
     deposit: tenant?.deposit || "",
     avatar: tenant?.avatar || "",
@@ -149,6 +150,11 @@ const TenantForm = ({ tenant = null, onSave, onCancel, isEdit = false }) => {
         direction === "rtl"
           ? "تاريخ نهاية العقد مطلوب"
           : "Lease end date is required";
+    }
+
+    if (!formData.rentalType) {
+      newErrors.rentalType =
+        direction === "rtl" ? "نوع الإيجار مطلوب" : "Rental type is required";
     }
 
     if (!formData.rent || formData.rent <= 0) {
@@ -475,12 +481,46 @@ const TenantForm = ({ tenant = null, onSave, onCancel, isEdit = false }) => {
                   )}
                 </div>
 
+                {/* Rental Type */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    {direction === "rtl" ? "نوع الإيجار" : "Rental Type"} *
+                  </label>
+                  <select
+                    value={formData.rentalType}
+                    onChange={(e) =>
+                      handleInputChange("rentalType", e.target.value)
+                    }
+                    className={`w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                      errors.rentalType ? "border-red-500" : ""
+                    }`}
+                  >
+                    <option value="monthly">
+                      {direction === "rtl" ? "شهري" : "Monthly"}
+                    </option>
+                    <option value="daily">
+                      {direction === "rtl" ? "يومي" : "Daily"}
+                    </option>
+                  </select>
+                  {errors.rentalType && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.rentalType}
+                    </p>
+                  )}
+                </div>
+
                 {/* Rent Amount */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     {direction === "rtl"
-                      ? "مبلغ الإيجار الشهري"
-                      : "Monthly Rent"}{" "}
+                      ? `مبلغ الإيجار (${
+                          formData.rentalType === "daily" ? "يومي" : "شهري"
+                        })`
+                      : `Rent Amount (${
+                          formData.rentalType === "daily"
+                            ? "per day"
+                            : "per month"
+                        })`}{" "}
                     *
                   </label>
                   <Input
@@ -489,8 +529,16 @@ const TenantForm = ({ tenant = null, onSave, onCancel, isEdit = false }) => {
                     onChange={(e) => handleInputChange("rent", e.target.value)}
                     placeholder={
                       direction === "rtl"
-                        ? "أدخل مبلغ الإيجار"
-                        : "Enter rent amount"
+                        ? `أدخل مبلغ الإيجار ${
+                            formData.rentalType === "daily"
+                              ? "اليومي"
+                              : "الشهري"
+                          }`
+                        : `Enter ${
+                            formData.rentalType === "daily"
+                              ? "daily"
+                              : "monthly"
+                          } rent amount`
                     }
                     min="0"
                     step="0.01"
